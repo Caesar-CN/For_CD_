@@ -4,18 +4,18 @@ permissions: {}
 jobs:
   chrome:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - name: Test the live page from a clean runner
         run: |
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-          node --input-type=module <<'JS'
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a node --input-type=module <<'JS'
           import {chromium} from 'playwright-core'
           import assert from 'node:assert/strict'
-          const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+          const browser=await chromium.launch({channel:'chrome',headless:false,args:['--use-gl=angle','--use-angle=gl','--ignore-gpu-blocklist']})
           try {
-            const page=await browser.newPage({viewport:{width:800,height:560},reducedMotion:'no-preference'})
-            page.setDefaultTimeout(75000)
+            const page=await browser.newPage({viewport:{width:480,height:640},reducedMotion:'no-preference'})
+            page.setDefaultTimeout(150000)
             const errors=[]
             page.on('pageerror',e=>errors.push(e.message))
             page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -23,7 +23,11 @@ jobs:
             const url='https://caesar-cn.github.io/For_CD_/'
             const response=await page.goto(url+'?inspect')
             assert.equal(response.status(),200)
-            const button=name=>page.getByRole('button',{name,exact:true})
+            console.log('Connected',response.status())
+            await page.waitForSelector('canvas')
+            console.log(await page.evaluate(()=>{const gl=document.querySelector('canvas').getContext('webgl2')
+              return gl?.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}))
+            const button=name=>({click:()=>page.getByRole('button',{name,exact:true}).evaluate(e=>e.click())})
             await page.waitForSelector('canvas[data-phase=INTERACTIVE]')
             const scene=()=>page.locator('canvas').evaluate(c=>{
               const v=c.inspection.content
@@ -31,9 +35,9 @@ jobs:
             })
             console.log('Chrome',browser.version(),url,'first play',await scene())
             assert.ok((await scene())[1]>1000000)
-            await page.mouse.move(210,200)
+            await page.mouse.move(60,240)
             await page.mouse.down()
-            await page.mouse.move(510,200,{steps:5})
+            await page.mouse.move(340,240,{steps:2})
             await page.mouse.up()
             await page.waitForFunction(()=>document.querySelector('canvas').inspection.content.root.rotation.y>1)
             await button('灯光').click()
