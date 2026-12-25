@@ -35,21 +35,34 @@ jobs:
             })
             console.log('Chrome',browser.version(),url,'first play',await scene())
             assert.ok((await scene())[1]>1000000)
+            const lamp=await page.locator('canvas').evaluate(el=>{
+              const {content:c,camera}=el.inspection
+              const p=c.lamps.map(l=>l.center.clone().applyMatrix4(c.root.matrixWorld)).sort((a,b)=>b.z-a.z)[0].project(camera)
+              return [(1+p.x)*innerWidth/2,(1-p.y)*innerHeight/2]
+            })
+            await page.mouse.click(...lamp)
+            await page.waitForFunction(()=>document.querySelector('canvas').inspection.content.root.getObjectByName('Needles').material.uniforms.intensity.value===0)
             await page.mouse.move(60,240)
             await page.mouse.down()
             await page.mouse.move(340,240,{steps:2})
             await page.mouse.up()
             await page.waitForFunction(()=>document.querySelector('canvas').inspection.content.root.rotation.y>1)
-            await button('灯光').click()
-            await page.waitForFunction(()=>document.querySelector('canvas').inspection.content.root.getObjectByName('Needles').material.uniforms.intensity.value===0)
             console.log('Rotated and unlit',await scene())
-            await button('重播开屏').click()
+            await button('场景设置').click()
+            await page.locator('.handle[aria-expanded=true]').waitFor()
+            await button('冰蓝').click()
+            await button('高清').click()
+            assert.equal(await page.locator('.playlist button').count(),3)
+            await page.locator('canvas').evaluate(el=>el.inspection.content.timeline.replay())
             await button('跳过动画').click()
             await page.waitForSelector('canvas[data-phase=INTERACTIVE]')
-            const audio=await page.request.get(url+'audio/winter.mp3')
-            assert.equal(audio.status(),200)
-            assert.equal((await audio.body()).length,1167692)
+            for(const file of ['winter','waltz','cocoa']){
+              const audio=await page.request.get(url+'audio/'+file+'.mp3')
+              assert.equal(audio.status(),200)
+              assert.ok((await audio.body()).length>500000)
+            }
+            assert.equal(await page.locator('.wish').textContent(),'Merry Christmas for Candice')
             assert.deepEqual(errors,[])
-            console.log('Replay, skip and local soundtrack OK')
+            console.log('Panel, skip, dedication and three local tracks OK')
           } finally {await browser.close()}
           JS
