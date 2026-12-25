@@ -1,4 +1,4 @@
-(function(){let I={seed:251226,height:4.55,radius:1.64,tiers:19,needleDensity:305,ballCount:94,lampCount:490,starY:4.89,starRadius:.39,lod:{far:.46,normal:.73,near:1},bloom:1,dust:440,glints:46,sweepSeconds:16,light:{key:2.05,fill:.76,rim:3.4,environment:.86}},er=1001,uo=2300,Q=`srgb`,i=`srgb-linear`,a=`linear`;
+(function(){let I={seed:251226,height:4.55,radius:1.64,tiers:19,needleDensity:305,ballCount:94,lampCount:490,starY:4.89,starRadius:.39,lod:{far:.46,normal:.73,near:1},bloom:1,dust:440,glints:46,motes:320,sweepSeconds:16,light:{key:2.05,fill:.76,rim:3.4,environment:.86}},er=1001,uo=2300,Q=`srgb`,i=`srgb-linear`,a=`linear`;
 /**
 * @license
 * Copyright 2010-2026 Three.js Authors
