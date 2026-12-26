@@ -52,7 +52,9 @@ jobs:
             await page.locator('.handle[aria-expanded=true]').waitFor()
             await button('冰蓝').click()
             await button('高清').click()
-            assert.equal(await page.locator('.playlist button').count(),3)
+            assert.equal(await page.locator('.playlist button').count(),5)
+            assert.equal(await page.getByRole('button',{name:'星雪圆舞曲',exact:true}).getAttribute('aria-pressed'),'true')
+            assert.equal(await page.locator('canvas').evaluate(el=>el.inspection.content.timeline.elapsed),8)
             await page.locator('canvas').evaluate(el=>el.inspection.content.timeline.replay())
             await button('跳过动画').click()
             await page.waitForSelector('canvas[data-phase=INTERACTIVE]')
@@ -61,7 +63,7 @@ jobs:
               assert.equal(audio.status(),200)
               assert.ok((await audio.body()).length>500000)
             }
-            assert.equal(await page.locator('.wish').textContent(),'Merry Christmas for Candice')
+            assert.equal(await page.locator('.wish').textContent(),'Merry Christmas To you')
             assert.deepEqual(errors,[])
             console.log('Panel, skip, dedication and three local tracks OK')
           } finally {await browser.close()}
